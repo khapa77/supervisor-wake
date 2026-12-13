@@ -30,6 +30,16 @@ Este skill resuelve el problema combinando dos modelos:
 * **Python 3**
 * **Segundo modelo** independiente de la cuota principal (por ejemplo, un modelo local con `ollama` o un proveedor API como OpenRouter).
 
+> [!WARNING]
+> **¡Debe ejecutarse dentro de `tmux`!**
+> Si la sesión de Hermes se inició fuera de `tmux`, el script supervisor **no podrá** leer la salida ni enviar `/retry`, ya que Linux aísla los terminales estándar (`pts`) contra la inyección de entrada externa.
+>
+> **¿Ya recibiste `HTTP 429` sin `tmux`?**
+> Cierra la sesión (`Ctrl+C`), inicia `tmux new -s hermes` y recupera tu conversación con `hermes --continue`.
+
+
+
+
 ## Instalación
 
 1. Clona el repositorio en la carpeta de skills de Hermes:
