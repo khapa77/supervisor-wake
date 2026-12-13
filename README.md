@@ -30,6 +30,22 @@ This skill solves the issue using a two-model architecture:
 * **Python 3**
 * **Secondary Model** independent of your primary quota (e.g., a local model via `ollama` or an API provider like OpenRouter).
 
+> [!WARNING]
+> **Must run inside `tmux`!**
+> If your Hermes session was started outside of `tmux`, the supervisor script will **not** be able to read the terminal output or send `/retry`, because Linux isolates standard `pts` terminals from external input injection.
+>
+> **Already hit `HTTP 429` without `tmux`?**
+> 1. Exit the stalled session (`Ctrl+C`).
+> 2. Start a `tmux` session and resume your last conversation:
+>    ```bash
+>    tmux new -s hermes
+>    hermes --continue
+>    ```
+> 3. Once resumed inside `tmux`, send a prompt to continue using `supervisor-wake` (or wait for the quota reset and run `/retry`).
+
+
+
+
 ## Installation
 
 1. Clone the repository into the Hermes skills directory:
