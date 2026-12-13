@@ -1,39 +1,41 @@
 ---
 name: supervisor-wake
-description: Запускает вторую модель-наблюдатель (супервизор), которая отслеживает ошибки HTTP 429 и сбои основной сессии Hermes, вычисляет время сброса лимита и автоматически будит основную модель для продолжения задачи.
-version: 1.0.0
+description: Launches a secondary watcher model (supervisor) that monitors the primary Hermes session for HTTP 429 rate limits and failures, calculates quota reset times, and automatically wakes the primary model to resume execution.
+version: 1.3.0
 metadata:
   hermes:
     category: workflow
     tags: [supervisor, rate-limit, multi-model, auto-wake, 429]
 ---
 
-# Supervisor Wake (Вторая модель-будильник при лимитах)
+# Supervisor Wake (Secondary Alarm Model for Rate Limits)
 
-Используй этот скилл для длинных задач, чтобы вторая (резервная/локальная) модель следила за состоянием основной сессии, ловила `HTTP 429` или зависания, определяла время сброса и автоматически будила основную модель.
+Use this skill for long-running or multi-step tasks so that a secondary model (such as a free OpenRouter preset or local Ollama model) monitors the primary session, catches `HTTP 429` rate limits or stalls, calculates the reset delay, and automatically wakes the primary model.
 
-## Порядок действий при старте задачи
+## Workflow on Task Start or Continuation
 
-1. **Зафиксируй состояние задачи**
-   Создай в рабочей директории файл `TASK_STATE.md` со структурой:
-   - `Задача`: суть запроса.
-   - `Шаги`: список шагов (`[x]` готово, `[ ]` осталось).
-   - `Следующий шаг`: конкретное действие для продолжения.
-   Обновляй файл после каждого выполненного шага.
+1. **Clear Old Status & Record Task State**
+   - If `TASK_STATE.md` already exists in the working directory and contains `STATUS: DONE` from a previous stage, **you must remove `STATUS: DONE`** before starting the supervisor (otherwise the watcher will immediately exit, assuming the new task is already complete).
+   - Create or update `TASK_STATE.md` (and synchronize `NEXT_SESSION.md` if used in the project) with the following structure:
+     - `Task` and current git `HEAD` / branch (if applicable).
+     - `Steps`: checklist of steps (`[x]` done, `[ ]` remaining).
+     - `Next Step`: exact action to resume from.
+   - Update the state file atomically after completing each step.
 
-2. **Запусти супервизора со второй моделью**
-   Проверь, запущен ли фоновый супервизор для текущей `tmux`-сессии. Если нет — запусти его в фоне через bash:
+2. **Start the Secondary Model Supervisor**
+   Check if a background supervisor is already running (`pgrep -f wake_supervisor.sh`). If not, start it in the background with the `--reset-status` flag:
    ```bash
    nohup bash ~/.hermes/skills/workflow/supervisor-wake/scripts/wake_supervisor.sh \
-     --target-pane "\${TMUX_PANE:-hermes}" \
-     --watcher-model "ollama/qwen2.5:7b" \
+     --target-pane "\${TMUX_PANE:-hermes:0.0}" \
+     --watcher-provider "openrouter" \
+     --watcher-model "@preset/ha-doctor-free" \
+     --reset-status \
      > /tmp/hermes_supervisor.log 2>&1 &
    ```
-   *(Замени `--watcher-model` на любую доступную быструю/локальную модель из `hermes model list`, если пользователь указал иную).*
+   *(If the user specified a different provider or model, substitute them into `--watcher-provider` and `--watcher-model`).*
 
-3. **Поведение при пробуждении**
-   Если в чат пришло сообщение о возобновлении после лимита или сработал `/retry`:
-   - Прочитай `TASK_STATE.md`.
-   - Продолжи строго с незавершенного пункта `Следующий шаг`.
-   - После полного завершения всех шагов запиши `STATUS: DONE` в конец `TASK_STATE.md`, чтобы супервизор штатно завершил работу.
-
+3. **Behavior Upon Wake-Up**
+   When a resume prompt arrives after a rate limit or `/retry` is triggered:
+   - Read `TASK_STATE.md` (and `NEXT_SESSION.md` if present in the project).
+   - Continue strictly from the first incomplete item under `Next Step`.
+   - Only after **all steps of the current task are completely finished**, append `STATUS: DONE` to the end of `TASK_STATE.md` so the supervisor exits cleanly.

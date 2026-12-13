@@ -1,73 +1,76 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET_PANE="hermes"
-WATCHER_MODEL="ollama/qwen2.5:7b"
+TARGET_PANE="hermes:0.0"
+WATCHER_MODEL="@preset/ha-doctor-free"
+WATCHER_PROVIDER="openrouter"
 STATE_FILE="TASK_STATE.md"
+RESET_STATUS=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --target-pane) TARGET_PANE="$2"; shift 2 ;;
     --watcher-model) WATCHER_MODEL="$2"; shift 2 ;;
+    --watcher-provider) WATCHER_PROVIDER="$2"; shift 2 ;;
+    --reset-status) RESET_STATUS=1; shift ;;
     *) shift ;;
   esac
 done
 
-echo "[$(date)] Супервизор запущен. Цель: $TARGET_PANE | Модель-наблюдатель: $WATCHER_MODEL"
+if [[ "$RESET_STATUS" -eq 1 && -f "$STATE_FILE" ]]; then
+  sed -i '/STATUS: DONE/d' "$STATE_FILE"
+  echo "[$(date)] Cleared stale STATUS: DONE marker in $STATE_FILE"
+fi
+
+echo "[$(date)] Supervisor started. Target: $TARGET_PANE | Provider: $WATCHER_PROVIDER | Model: $WATCHER_MODEL"
 
 while true; do
   sleep 20
 
-  # Если задача помечена как завершенная — выходим
+  # Exit cleanly if the task is marked as completed
   if [[ -f "$STATE_FILE" ]] && grep -q "STATUS: DONE" "$STATE_FILE"; then
-    echo "[$(date)] Задача завершена (STATUS: DONE). Супервизор остановлен."
+    echo "[$(date)] Task completed (STATUS: DONE). Supervisor stopped."
     exit 0
   fi
 
-  # Снимаем последние 35 строк из tmux-панели основной модели
+  # Capture the last 35 lines from the primary tmux pane
   PANE_OUTPUT=$(tmux capture-pane -pt "$TARGET_PANE" -S -35 2>/dev/null || true)
 
-  # Проверяем наличие 429 или фатальных ошибок провайдера
+  # Check for HTTP 429 rate limits or fatal provider errors
   if echo "$PANE_OUTPUT" | grep -Eqi "(HTTP 429|usage limit has been reached|rate-limited|Provider said:|Connection error|overloaded)"; then
-    echo "[$(date)] Обнаружена ошибка / лимит в основной сессии. Запрашиваем анализ у второй модели..."
+    echo "[$(date)] Rate limit or error detected in primary session. Requesting analysis from $WATCHER_PROVIDER/$WATCHER_MODEL..."
 
-    # Передаем хвост лога второй модели, чтобы она определила секунды ожидания и действие
-    LLM_DECISION=$(hermes --model "$WATCHER_MODEL" --no-tools -p "
-Ты — супервизор-будильник для другой LLM. Проанализируй вывод терминала ниже и ответь СТРОГО в формате JSON без markdown:
-{\"wait_seconds\": число_секунд, \"action\": \"retry_or_prompt\", \"reason\": \"краткая причина\"}
+    LLM_DECISION=$(hermes --provider "$WATCHER_PROVIDER" -m "$WATCHER_MODEL" -t "" -z "
+You are an alarm supervisor for another LLM agent. Analyze the terminal output below and reply STRICTLY in raw JSON without markdown:
+{\"wait_seconds\": number_of_seconds, \"action\": \"retry_or_restart\", \"reason\": \"brief reason\"}
 
-Правила:
-1. Если видишь 'in Xh Ym' (например, 'in 1h 21m'), переведи в секунды и добавь 45 секунд запаса.
-2. Если видишь только 'Limit resets at HH:MM', посчитай разницу от текущего времени ($(date +%H:%M)) + 45 секунд.
-3. Если это временный сетевой сбой или 502/503 без указания времени — ставь wait_seconds: 60.
-4. Если нужно нажать /retry — action: \"/retry\". Если сессия вылетела в shell — action: \"restart\".
+Rules:
+1. If you see 'in Xh Ym' (e.g., 'in 1h 21m'), convert it to seconds and add a 45-second buffer.
+2. If you only see 'Limit resets at HH:MM', calculate the difference from the current time ($(date +%H:%M)) plus 45 seconds (if the reset time has already passed, set wait_seconds: 5).
+3. If it is a transient network error or 502/503 without a specific reset time, set wait_seconds: 60.
+4. If /retry should be sent, set action: \"/retry\". If the session crashed back to the shell prompt, set action: \"restart\".
 
-Вывод терминала:
+Terminal output:
 $PANE_OUTPUT
 " 2>/dev/null || echo '{"wait_seconds": 300, "action": "/retry"}')
 
-    # Извлекаем wait_seconds и action через python
     WAIT_SEC=$(python3 -c "import sys, json, re; m=re.search(r'\{.*\}', sys.stdin.read(), re.S); d=json.loads(m.group(0)) if m else {}; print(int(d.get('wait_seconds', 300)))" <<< "$LLM_DECISION")
     ACTION=$(python3 -c "import sys, json, re; m=re.search(r'\{.*\}', sys.stdin.read(), re.S); d=json.loads(m.group(0)) if m else {}; print(d.get('action', '/retry'))" <<< "$LLM_DECISION")
 
-    echo "[$(date)] Вторая модель решила: ждать ${WAIT_SEC}с, действие: ${ACTION}"
+    echo "[$(date)] Secondary model decision: wait ${WAIT_SEC}s, action: ${ACTION}"
     sleep "$WAIT_SEC"
 
     if [[ "$ACTION" == "restart" ]]; then
       tmux send-keys -t "$TARGET_PANE" "hermes" Enter
       sleep 5
-      tmux send-keys -t "$TARGET_PANE" "Прочитай TASK_STATE.md и продолжи выполнение с незавершенного шага." Enter
+      tmux send-keys -t "$TARGET_PANE" "Read TASK_STATE.md and continue execution from the next incomplete step." Enter
     else
-      # Будим основную модель через /retry
       tmux send-keys -t "$TARGET_PANE" "/retry" Enter
       sleep 4
-      # На случай если /retry не подхватил контекст, дублируем контрольный толчок
-      tmux send-keys -t "$TARGET_PANE" "Продолжай выполнение по TASK_STATE.md" Enter
+      tmux send-keys -t "$TARGET_PANE" "Continue execution according to TASK_STATE.md" Enter
     fi
 
-    echo "[$(date)] Основная модель разбужена."
-    # Пауза перед следующей проверкой, чтобы старое сообщение об ошибке ушло за пределы 35 строк
+    echo "[$(date)] Primary model woken up."
     sleep 60
   fi
 done
-
