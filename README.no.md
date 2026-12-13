@@ -35,7 +35,7 @@ Denne ferdigheten løser problemet ved å kombinere to modeller:
 1. Klon repositoriet inn i Hermes sin skills-mappe:
    ```bash
    mkdir -p ~/.hermes/skills/workflow
-   git clone https://github.com<DITT_BRUKERNAVN>/<REPO_NAVN>.git ~/.hermes/skills/workflow/supervisor-wake
+   git clone https://github.com/khapa77/supervisor-wake.git ~/.hermes/skills/workflow/supervisor-wake
    ```
 
 2. Gjør overvåkningsskriptet kjørbart:

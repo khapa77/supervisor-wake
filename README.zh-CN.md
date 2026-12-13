@@ -35,7 +35,7 @@
 1. 将本仓库克隆到 Hermes 的 skills 目录：
    ```bash
    mkdir -p ~/.hermes/skills/workflow
-   git clone https://github.com<你的用户名>/<仓库名>.git ~/.hermes/skills/workflow/supervisor-wake
+   git clone https://github.com/khapa77/supervisor-wake.git ~/.hermes/skills/workflow/supervisor-wake
    ```
 
 2. 为守护脚本添加可执行权限：

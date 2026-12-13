@@ -33,7 +33,7 @@
 1. Клонируйте репозиторий в папку скиллов Hermes:
    ```bash
    mkdir -p ~/.hermes/skills/workflow
-   git clone https://github.com<ВАШ_НИК>/<НАЗВАНИЕ_РЕПО>.git ~/.hermes/skills/workflow/supervisor-wake
+   git clone https://github.com/khapa77/supervisor-wake.git ~/.hermes/skills/workflow/supervisor-wake
    ```
 
 2. Сделайте скрипт супервизора исполняемым:

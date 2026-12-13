@@ -35,7 +35,7 @@ Ce skill contourne ce blocage grâce à une architecture à deux modèles :
 1. Clonez le dépôt dans le répertoire des skills Hermes :
    ```bash
    mkdir -p ~/.hermes/skills/workflow
-   git clone https://github.com<VOTRE_PSEUDO>/<NOM_REPO>.git ~/.hermes/skills/workflow/supervisor-wake
+   git clone https://github.com/khapa77/supervisor-wake.git ~/.hermes/skills/workflow/supervisor-wake
    ```
 
 2. Rendez le script superviseur exécutable :

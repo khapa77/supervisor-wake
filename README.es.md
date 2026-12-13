@@ -35,7 +35,7 @@ Este skill resuelve el problema combinando dos modelos:
 1. Clona el repositorio en la carpeta de skills de Hermes:
    ```bash
    mkdir -p ~/.hermes/skills/workflow
-   git clone https://github.com<TU_USUARIO>/<NOMBRE_REPO>.git ~/.hermes/skills/workflow/supervisor-wake
+   git clone https://github.com/khapa77/supervisor-wake.git ~/.hermes/skills/workflow/supervisor-wake
    ```
 
 2. Da permisos de ejecución al script supervisor:
