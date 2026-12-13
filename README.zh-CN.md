@@ -30,6 +30,20 @@
 * **Python 3**
 * **第二模型**：不受主订阅额度限制的模型（例如通过 `ollama` 运行的本地模型，或 OpenRouter 等备用 API）。
 
+> [!WARNING]
+> **必须在 `tmux` 内运行！**
+> 如果当前 Hermes 会话未在 `tmux` 中启动，守护脚本将**无法**读取终端输出或发送 `/retry`，因为 Linux 会隔离普通 `pts` 终端以防止外部输入注入。
+>
+> **如果已在没有 `tmux` 的情况下触发了 `HTTP 429`，该怎么办？**
+> 1. 退出卡住的会话（`Ctrl+C`）。
+> 2. 启动 `tmux` 会话并恢复上一次对话：
+>    ```bash
+>    tmux new -s hermes
+>    hermes --continue
+>    ```
+> 3. 进入 `tmux` 后，使用 `supervisor-wake` 技能继续执行任务（或等待配额重置后发送 `/retry`）。
+
+
 ## 安装步骤
 
 1. 将本仓库克隆到 Hermes 的 skills 目录：

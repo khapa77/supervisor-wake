@@ -30,6 +30,21 @@ Questa skill risolve il problema combinando due modelli:
 * **Python 3**
 * **Secondo modello** indipendente dai limiti dell'abbonamento principale (es. modello locale tramite `ollama` o provider API come OpenRouter).
 
+> [!WARNING]
+> **Deve essere eseguito dentro `tmux`!**
+> Se la sessione Hermes è stata avviata fuori da `tmux`, lo script supervisore **non potrà** leggere l'output né inviare `/retry`, poiché Linux isola i terminali `pts` dall'iniezione di input esterni.
+>
+> **Cosa fare se hai già ricevuto `HTTP 429` senza `tmux`?**
+> 1. Chiudi la sessione bloccata (`Ctrl+C`).
+> 2. Avvia una sessione `tmux` e riprendi l'ultima conversazione:
+>    ```bash
+>    tmux new -s hermes
+>    hermes --continue
+>    ```
+> 3. Una volta dentro `tmux`, continua l'attività con la skill `supervisor-wake` (oppure attendi il ripristino della quota e invia `/retry`).
+
+
+
 ## Installazione
 
 1. Clona il repository nella cartella delle skill di Hermes:

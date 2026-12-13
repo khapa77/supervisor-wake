@@ -30,6 +30,20 @@ Denne ferdigheten løser problemet ved å kombinere to modeller:
 * **Python 3**
 * **Sekundær modell** som er uavhengig av hovedabonnementets kvote (f.eks. en lokal modell via `ollama` eller en API-leverandør som OpenRouter).
 
+> [!WARNING]
+> **Må kjøres inne i `tmux`!**
+> Hvis Hermes-økten ble startet utenfor `tmux`, vil ikke overvåkningsskriptet kunne lese utdata eller sende `/retry`, fordi Linux isolerer vanlige `pts`-terminaler mot ekstern inndatainjeksjon.
+>
+> **Hva gjør du hvis du allerede har fått `HTTP 429` uten `tmux`?**
+> 1. Avslutt den fastlåste økten (`Ctrl+C`).
+> 2. Start en `tmux`-økt og gjenoppta den forrige samtalen:
+>    ```bash
+>    tmux new -s hermes
+>    hermes --continue
+>    ```
+> 3. Inne i `tmux` fortsetter du oppgaven med ferdigheten `supervisor-wake` (eller venter til kvoten er tilbakestilt og sender `/retry`).
+
+
 ## Installasjon
 
 1. Klon repositoriet inn i Hermes sin skills-mappe:

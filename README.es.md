@@ -34,8 +34,14 @@ Este skill resuelve el problema combinando dos modelos:
 > **¡Debe ejecutarse dentro de `tmux`!**
 > Si la sesión de Hermes se inició fuera de `tmux`, el script supervisor **no podrá** leer la salida ni enviar `/retry`, ya que Linux aísla los terminales estándar (`pts`) contra la inyección de entrada externa.
 >
-> **¿Ya recibiste `HTTP 429` sin `tmux`?**
-> Cierra la sesión (`Ctrl+C`), inicia `tmux new -s hermes` y recupera tu conversación con `hermes --continue`.
+> **¿Qué hacer si ya recibiste `HTTP 429` sin `tmux`?**
+> 1. Cierra la sesión bloqueada (`Ctrl+C`).
+> 2. Inicia una sesión de `tmux` y recupera tu última conversación:
+>    ```bash
+>    tmux new -s hermes
+>    hermes --continue
+>    ```
+> 3. Una vez dentro de `tmux`, continúa la tarea usando el skill `supervisor-wake` (o espera a que se reinicie la cuota y envía `/retry`).
 
 
 

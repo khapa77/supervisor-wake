@@ -30,6 +30,20 @@ Ce skill contourne ce blocage grâce à une architecture à deux modèles :
 * **Python 3**
 * **Second modèle** indépendant du quota principal (par exemple un modèle local via `ollama` ou un fournisseur API tel qu'OpenRouter).
 
+> [!WARNING]
+> **Doit être lancé dans `tmux` !**
+> Si votre session Hermes a été démarrée hors de `tmux`, le script superviseur **ne pourra pas** lire la sortie ni envoyer `/retry`, car Linux isole les terminaux `pts` contre l'injection d'entrées externes.
+>
+> **Que faire si vous avez déjà eu une erreur `HTTP 429` sans `tmux` ?**
+> 1. Quittez la session bloquée (`Ctrl+C`).
+> 2. Lancez une session `tmux` et reprenez votre dernière conversation :
+>    ```bash
+>    tmux new -s hermes
+>    hermes --continue
+>    ```
+> 3. Une fois dans `tmux`, poursuivez la tâche avec le skill `supervisor-wake` (ou attendez la réinitialisation du quota et envoyez `/retry`).
+
+
 ## Installation
 
 1. Clonez le dépôt dans le répertoire des skills Hermes :
