@@ -86,6 +86,13 @@ This skill solves the issue using a two-model architecture:
   pkill -f wake_supervisor.sh
   ```
 
+## Supervisor Script Flags (`scripts/wake_supervisor.sh`)
+
+* `--target-pane <pane>`: Target `tmux` pane to monitor (default: `hermes:0.0`).
+* `--watcher-provider <provider>`: Hermes provider for the secondary supervisor model, e.g., `openrouter`, `ollama` (default: `openrouter`).
+* `--watcher-model <model>`: Secondary supervisor model identifier (default: `@preset/ha-doctor-free`).
+* `--reset-status`: Remove a stale `STATUS: DONE` marker from `TASK_STATE.md` before starting the watcher loop.
+
 ## Repository Structure
 
 ```text

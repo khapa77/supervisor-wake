@@ -73,6 +73,13 @@ Denne ferdigheten løser problemet ved å kombinere to modeller:
 
 3. Når alle stegene er fullført, skriver hovedmodellen `STATUS: DONE` i `TASK_STATE.md`, og overvåkeren avsluttes automatisk.
 
+## Flagg for veileder-skript (`scripts/wake_supervisor.sh`)
+
+* `--target-pane <pane>`: Mål-`tmux`-rute som skal overvåkes (standard: `hermes:0.0`).
+* `--watcher-provider <provider>`: Hermes-leverandør for den sekundære veiledermodellen, f.eks. `openrouter`, `ollama` (standard: `openrouter`).
+* `--watcher-model <model>`: Identifikator for den sekundære veiledermodellen (standard: `@preset/ha-doctor-free`).
+* `--reset-status`: Fjerner en utdatert `STATUS: DONE`-markør fra `TASK_STATE.md` før overvåkningsløkken starter.
+
 ## Feilsøking og administrasjon
 
 * **Se sanntidslogger fra overvåkeren:**

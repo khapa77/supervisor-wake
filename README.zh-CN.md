@@ -73,6 +73,13 @@
 
 3. 当所有步骤完成后，主模型会在 `TASK_STATE.md` 中写入 `STATUS: DONE`，监督进程随即自动退出。
 
+## 监控脚本参数 (`scripts/wake_supervisor.sh`)
+
+* `--target-pane <pane>`: 要监控的目标 `tmux` 窗格（默认：`hermes:0.0`）。
+* `--watcher-provider <provider>`: 备用监控模型的 Hermes 提供商，例如 `openrouter`、`ollama`（默认：`openrouter`）。
+* `--watcher-model <model>`: 备用监控模型标识符（默认：`@preset/ha-doctor-free`）。
+* `--reset-status`: 在启动监控循环前，从 `TASK_STATE.md` 中清除遗留的 `STATUS: DONE` 标记。
+
 ## 调试与管理
 
 * **实时查看监督进程日志：**

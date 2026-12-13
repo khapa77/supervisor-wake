@@ -73,6 +73,13 @@ Ce skill contourne ce blocage grâce à une architecture à deux modèles :
 
 3. Une fois toutes les étapes terminées, le modèle principal inscrit `STATUS: DONE` dans `TASK_STATE.md` et le superviseur s'arrête proprement.
 
+## Options du script superviseur (`scripts/wake_supervisor.sh`)
+
+* `--target-pane <pane>`: Volet `tmux` cible à surveiller (par défaut : `hermes:0.0`).
+* `--watcher-provider <provider>`: Fournisseur Hermes pour le modèle superviseur secondaire, par ex. `openrouter`, `ollama` (par défaut : `openrouter`).
+* `--watcher-model <model>`: Identifiant du modèle superviseur secondaire (par défaut : `@preset/ha-doctor-free`).
+* `--reset-status`: Supprime un marqueur `STATUS: DONE` obsolète de `TASK_STATE.md` avant de démarrer la boucle de surveillance.
+
 ## Débogage et gestion
 
 * **Consulter les logs du superviseur en direct :**

@@ -73,6 +73,13 @@ Dieser Skill löst das Problem durch das Zusammenspiel zweier Modelle:
 
 3. Nach Abschluss aller Schritte schreibt das Hauptmodell `STATUS: DONE` in `TASK_STATE.md`, woraufhin sich der Supervisor automatisch beendet.
 
+## Flags des Supervisor-Skripts (`scripts/wake_supervisor.sh`)
+
+* `--target-pane <pane>`: Zu überwachendes `tmux`-Pane (Standard: `hermes:0.0`).
+* `--watcher-provider <provider>`: Hermes-Provider für das sekundäre Supervisor-Modell, z. B. `openrouter`, `ollama` (Standard: `openrouter`).
+* `--watcher-model <model>`: Kennung des sekundären Supervisor-Modells (Standard: `@preset/ha-doctor-free`).
+* `--reset-status`: Entfernt eine veraltete `STATUS: DONE`-Markierung aus `TASK_STATE.md`, bevor die Überwachungsschleife startet.
+
 ## Debugging & Verwaltung
 
 * **Live-Logs des Supervisors anzeigen:**

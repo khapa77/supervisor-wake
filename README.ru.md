@@ -83,6 +83,13 @@
   pkill -f wake_supervisor.sh
   ```
 
+## Флаги скрипта супервизора (`scripts/wake_supervisor.sh`)
+
+* `--target-pane <pane>`: Целевая панель `tmux` для мониторинга (по умолчанию: `hermes:0.0`).
+* `--watcher-provider <provider>`: Провайдер Hermes для резервной модели-супервизора, например `openrouter`, `ollama` (по умолчанию: `openrouter`).
+* `--watcher-model <model>`: Идентификатор резервной модели-супервизора (по умолчанию: `@preset/ha-doctor-free`).
+* `--reset-status`: Удалить устаревший маркер `STATUS: DONE` из `TASK_STATE.md` перед запуском цикла наблюдения.
+
 ## Структура репозитория
 
 ```text
