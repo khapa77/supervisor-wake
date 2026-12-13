@@ -18,7 +18,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$RESET_STATUS" -eq 1 && -f "$STATE_FILE" ]]; then
-  sed -i '/STATUS: DONE/d' "$STATE_FILE"
+  python3 -c "import pathlib; p = pathlib.Path('$STATE_FILE'); p.write_text('\n'.join(l for l in p.read_text().splitlines() if 'STATUS: DONE' not in l) + '\n')"
   echo "[$(date)] Cleared stale STATUS: DONE marker in $STATE_FILE"
 fi
 

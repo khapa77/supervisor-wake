@@ -32,7 +32,7 @@ Use this skill for long-running or multi-step tasks so that a secondary model (s
      --reset-status \
      > /tmp/hermes_supervisor.log 2>&1 &
    ```
-   *(If the user specified a different provider or model, substitute them into `--watcher-provider` and `--watcher-model`).*
+   *(If the user specified a provider/model pair like `ollama/qwen2.5:7b`, split it into `--watcher-provider ollama` and `--watcher-model qwen2.5:7b`.)*
 
 3. **Behavior Upon Wake-Up**
    When a resume prompt arrives after a rate limit or `/retry` is triggered:
